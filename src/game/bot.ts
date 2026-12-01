@@ -1,5 +1,5 @@
-import { type Card, strength } from './cards';
-import { beats, type GameState, topPlay, topRank } from './engine';
+import { type Card, strength } from './cards.js';
+import { beats, type GameState, topPlay, topRank } from './engine.js';
 
 export type Move = { type: 'play'; ids: string[] } | { type: 'pass' };
 

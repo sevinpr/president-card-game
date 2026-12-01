@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { botMove } from './bot';
-import type { Card } from './cards';
+import { botMove } from './bot.js';
+import type { Card } from './cards.js';
 import {
   applyGive,
   botGiveChoice,
@@ -12,8 +12,8 @@ import {
   type Rules,
   startRound,
   validatePlay,
-} from './engine';
-import { mulberry32 } from './rng';
+} from './engine.js';
+import { mulberry32 } from './rng.js';
 
 const bots = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `Bot ${i}`, isHuman: false }));
 

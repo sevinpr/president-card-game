@@ -7,7 +7,7 @@ import {
   sortCards,
   strength,
   THREE_OF_CLUBS,
-} from './cards';
+} from './cards.js';
 
 export interface Rules {
   /** Playing the top rank (2s, or 3s during a revolution) ends the trick immediately. */
@@ -32,6 +32,8 @@ export interface Player {
   /** Title earned last round. */
   title: Title | null;
   score: number;
+  /** Set in per-player views, where other players' hands are hidden. */
+  handCount?: number;
 }
 
 export interface Play {
@@ -397,4 +399,38 @@ function endRound(s: GameState) {
 /** Points awarded per finishing place (index 0 = President). */
 export function pointsFor(n: number, placeIndex: number) {
   return n - 1 - placeIndex;
+}
+
+// ---------- online helpers ----------
+
+export function handSize(p: Player): number {
+  return p.handCount ?? p.hand.length;
+}
+
+/** Copy of the state as seen by `viewer`: every other hand is hidden. */
+export function viewFor(s: GameState, viewer: number): GameState {
+  const v = clone(s);
+  v.players.forEach((p) => {
+    p.handCount = p.hand.length;
+    if (p.id !== viewer) p.hand = [];
+  });
+  return v;
+}
+
+/** Hand a seat over to the bot (e.g. a player who dropped out). */
+export function makeBot(prev: GameState, playerId: number, botName?: string): GameState {
+  const s = clone(prev);
+  const p = s.players[playerId];
+  p.isHuman = false;
+  if (botName) p.name = botName;
+  log(s, `${p.name} is now played by a bot.`);
+  const g = s.pendingGives.find((x) => x.from === playerId);
+  if (g && s.phase === 'exchange') {
+    giveCards(s, g, botGiveChoice(p.hand, g.count));
+    if (!s.pendingGives.length) {
+      s.phase = 'playing';
+      log(s, `${name(s, s.current)} (Scum) leads.`);
+    }
+  }
+  return s;
 }
